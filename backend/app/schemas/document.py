@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from typing import List, Optional
 from datetime import datetime
 from enum import Enum
@@ -37,6 +37,5 @@ class DocumentRead(DocumentCreate):
     issue_date: datetime
     total_amount: float
     net_amount: float
-    
-class Config:
-    from_attributes = True
+
+    model_config = ConfigDict(from_attributes=True)

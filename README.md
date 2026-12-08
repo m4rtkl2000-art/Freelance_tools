@@ -41,8 +41,8 @@
 
 | Layer | Technology |
 | :--- | :--- |
-| **Frontend** | Next.js 16 (App Router / Turbopack), React 19, TypeScript, Tailwind CSS 3, Lucide Icons, `react-to-print`, Google Fonts (`Inter` + `Sarabun`) |
-| **Backend** | FastAPI (Python 3.12), Uvicorn, SQLAlchemy 2.0, Pydantic v2, `bcrypt`, `python-jose` (JWT), `pypdf`, `Pillow` |
+| **Frontend** | Next.js 16.5 (App Router / Turbopack), React 19.3, TypeScript, Tailwind CSS 3, Lucide Icons, `react-to-print`, Google Fonts (`Inter` + `Sarabun`) |
+| **Backend** | FastAPI 0.165+ (Python 3.12), Uvicorn 0.56+, SQLAlchemy 2.1+, Pydantic 2.14+, `bcrypt`, `python-jose` (JWT), `pypdf`, `Pillow` |
 | **Database** | PostgreSQL 17 (Alpine) |
 | **Deployment** | Docker & Docker Compose |
 

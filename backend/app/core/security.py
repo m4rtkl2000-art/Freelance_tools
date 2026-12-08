@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional, Union, Any
 from jose import jwt
 import bcrypt  # <-- เปลี่ยนจาก passlib เป็น bcrypt
@@ -23,17 +23,17 @@ def get_password_hash(password: str) -> str:
     return hashed.decode('utf-8')
 # ------------------------------------------
 
-def create_access_token(subject: Union[str, Any], expires_delta: timedelta = None) -> str:
+def create_access_token(subject: Union[str, Any], expires_delta: Optional[timedelta] = None) -> str:
     if expires_delta:
-        expire = datetime.now() + expires_delta
+        expire = datetime.now(timezone.utc) + expires_delta
     else:
-        expire = datetime.now() + timedelta(minutes=Settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+        expire = datetime.now(timezone.utc) + timedelta(minutes=Settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     
     to_encode = {"exp": expire, "sub": str(subject)}
     encoded_jwt = jwt.encode(to_encode, Settings.SECRET_KEY, algorithm=Settings.ALGORITHM)
     return encoded_jwt
 
-def get_token_from_cookie(request: Request) -> str:
+def get_token_from_cookie(request: Request) -> Optional[str]:
     token = request.cookies.get("access_token")
     if not token:
         # Fallback: ลองหาใน Header (เผื่อกรณีทดสอบผ่าน Swagger UI)

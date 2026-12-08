@@ -1,11 +1,12 @@
-fastapi
-uvicorn
-sqlalchemy
+fastapi>=0.165.2
+uvicorn[standard]>=0.56.0
+sqlalchemy>=2.0.0
 psycopg2-binary
 psycopg[binary]
-pydantic
+pydantic>=2.14.4
 email-validator
 python-jose[cryptography]
 bcrypt
 python-multipart
 pypdf
+pillow
