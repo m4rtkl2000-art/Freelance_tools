@@ -1,0 +1,67 @@
+import os
+import sys
+from logging.config import fileConfig
+
+from sqlalchemy import engine_from_config
+from sqlalchemy import pool
+
+from alembic import context
+
+# --- ส่วนที่เพิ่ม 1: ตั้งค่า Path ให้ Python มองเห็นโฟลเดอร์ app ---
+# (ถอยหลัง 2 ชั้นจาก backend/alembic/env.py ไปที่ backend/)
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+
+# 1. IMPORT Base และ Models ทั้งหมดที่นี่
+from app.db.base import Base
+from app.db.models import User, Document, Transaction, DocumentItem 
+
+config = context.config
+
+if config.config_file_name is not None:
+    fileConfig(config.config_file_name)
+
+# 2. ตั้งค่า target_metadata ให้ชี้ไปที่ Base.metadata
+target_metadata = Base.metadata
+
+def run_migrations_offline() -> None:
+    """Run migrations in 'offline' mode."""
+    # --- ส่วนที่เพิ่ม 2: อ่าน URL จาก Environment Variable ---
+    url = os.getenv("DATABASE_URL", config.get_main_option("sqlalchemy.url"))
+    
+    context.configure(
+        url=url,
+        target_metadata=target_metadata,
+        literal_binds=True,
+        dialect_opts={"paramstyle": "named"},
+    )
+
+    with context.begin_transaction():
+        context.run_migrations()
+
+def run_migrations_online() -> None:
+    """Run migrations in 'online' mode."""
+    
+    # --- ส่วนที่เพิ่ม 3: บังคับใช้ DATABASE_URL จาก Docker ---
+    # สร้าง config object ใหม่โดยเอาค่าจาก alembic.ini มาก่อน
+    configuration = config.get_section(config.config_ini_section) or {}
+    # แล้วทับด้วยค่า DATABASE_URL จริงๆ จากสภาพแวดล้อม
+    configuration["sqlalchemy.url"] = os.getenv("DATABASE_URL", configuration.get("sqlalchemy.url"))
+
+    connectable = engine_from_config(
+        configuration,
+        prefix="sqlalchemy.",
+        poolclass=pool.NullPool,
+    )
+
+    with connectable.connect() as connection:
+        context.configure(
+            connection=connection, target_metadata=target_metadata
+        )
+
+        with context.begin_transaction():
+            context.run_migrations()
+
+if context.is_offline_mode():
+    run_migrations_offline()
+else:
+    run_migrations_online()
